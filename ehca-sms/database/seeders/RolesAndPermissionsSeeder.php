@@ -60,6 +60,15 @@ class RolesAndPermissionsSeeder extends Seeder
             'student.transfer',
             'student.promote',
             'student.change_status',
+            // Staff-specific permissions
+            'staff.view',
+            'staff.create',
+            'staff.update',
+            'staff.delete',
+            'staff.change_status',
+            // Department-specific permissions
+            'department.manage',
+            'department.view',
         ];
 
         foreach ($permissions as $permission) {

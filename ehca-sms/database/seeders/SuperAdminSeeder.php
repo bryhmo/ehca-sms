@@ -33,15 +33,30 @@ class SuperAdminSeeder extends Seeder
             $admin->assignRole('super_administrator');
         }
 
+        // Get Administration department
+        $adminDept = \App\Models\Department::where('code', 'ADMIN')->first();
+
         // Create staff profile for the super admin
         StaffProfile::firstOrCreate(
             ['user_id' => $admin->id],
             [
-                'staff_id_number'  => 'EHCA-STF-0001',
-                'qualification'    => 'System Administrator',
-                'employment_date'  => today(),
-                'department'       => 'Administration',
-                'phone_number'     => '+2348000000000',
+                'staff_id_number'       => 'EHCA-STF-0001',
+                'first_name'            => 'System',
+                'middle_name'           => null,
+                'last_name'             => 'Administrator',
+                'gender'                => \App\Enums\Gender::Male,
+                'date_of_birth'         => null,
+                'phone_number'          => '+2348000000000',
+                'address'               => null,
+                'state_of_origin'       => null,
+                'nationality'           => 'Nigerian',
+                'passport_photo'        => null,
+                'employment_date'       => today(),
+                'designation'           => 'System Administrator',
+                'department_id'         => $adminDept?->id,
+                'employment_status'     => \App\Enums\EmploymentStatus::Active,
+                'staff_type'            => \App\Enums\StaffType::Administrative,
+                'highest_qualification' => 'System Administrator',
             ]
         );
 

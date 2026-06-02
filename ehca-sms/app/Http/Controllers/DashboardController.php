@@ -31,6 +31,7 @@ class DashboardController extends Controller
         if ($user->hasAnyRole(['super_administrator', 'principal'])) {
             $data['transferStats'] = $this->getTransferStatistics($activeSession?->id);
             $data['promotionStats'] = $this->getPromotionStatistics($activeSession?->id);
+            $data['staffStats'] = $this->getStaffStatistics();
             
             return view('dashboard.admin', $data);
         }
@@ -112,6 +113,19 @@ class DashboardController extends Controller
             'active_children' => $activeChildren,
             'graduated_children' => $graduatedChildren,
             'children' => $children,
+        ];
+    }
+
+    /**
+     * Get staff statistics for the dashboard
+     */
+    protected function getStaffStatistics(): array
+    {
+        return [
+            'total_staff' => \App\Models\StaffProfile::count(),
+            'active_staff' => \App\Models\StaffProfile::where('employment_status', \App\Enums\EmploymentStatus::Active)->count(),
+            'teaching_staff' => \App\Models\StaffProfile::where('staff_type', 'Teaching')->count(),
+            'non_teaching_staff' => \App\Models\StaffProfile::where('staff_type', 'Non-Teaching')->count(),
         ];
     }
 }

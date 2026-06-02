@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             RolesAndPermissionsSeeder::class,
+            DepartmentSeeder::class,  // Add departments first
             SuperAdminSeeder::class,
             ClassArmSeeder::class,
             SubjectSeeder::class,

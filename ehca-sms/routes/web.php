@@ -5,7 +5,9 @@ use App\Http\Controllers\Academic\TeacherSubjectController;
 use App\Http\Controllers\Admin\AcademicSessionController;
 use App\Http\Controllers\Admin\AdmissionController;
 use App\Http\Controllers\Admin\ClassArmController;
+use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\SchoolClassController;
+use App\Http\Controllers\Admin\StaffProfileController;
 use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\TermController;
 use App\Http\Controllers\Auth\ChangePasswordController;
@@ -83,6 +85,12 @@ Route::middleware(['auth', 'account.active', 'role:super_administrator'])
         // Subjects
         Route::resource('subjects', SubjectController::class);
         Route::post('subjects/{subject}/toggle-active', [SubjectController::class, 'toggleActive'])->name('subjects.toggle-active');
+
+        // Departments
+        Route::resource('departments', DepartmentController::class);
+
+        // Staff Profiles
+        Route::resource('staff-profiles', StaffProfileController::class);
 
         // Students & Admissions
         Route::resource('admissions', AdmissionController::class);

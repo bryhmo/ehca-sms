@@ -348,6 +348,37 @@
     </div>
 </div>
 
+<!-- Staff Statistics -->
+<div style="margin-top: 2rem; margin-bottom: 1.5rem;">
+    <h2 style="font-size: 1.5rem; font-weight: 800; color: #003366; margin-bottom: 1.5rem;">Staff Overview</h2>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card blue">
+        <div class="stat-icon">👥</div>
+        <div class="stat-value">{{ $staffStats['total_staff'] ?? 0 }}</div>
+        <div class="stat-label">Total Staff</div>
+    </div>
+    
+    <div class="stat-card green">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value">{{ $staffStats['active_staff'] ?? 0 }}</div>
+        <div class="stat-label">Active Staff</div>
+    </div>
+    
+    <div class="stat-card gold">
+        <div class="stat-icon">👨‍🏫</div>
+        <div class="stat-value">{{ $staffStats['teaching_staff'] ?? 0 }}</div>
+        <div class="stat-label">Teaching Staff</div>
+    </div>
+    
+    <div class="stat-card red">
+        <div class="stat-icon">👔</div>
+        <div class="stat-value">{{ $staffStats['non_teaching_staff'] ?? 0 }}</div>
+        <div class="stat-label">Non-Teaching Staff</div>
+    </div>
+</div>
+
 <!-- Active Session Info -->
 <div class="session-card">
     <div class="session-header">
@@ -436,6 +467,22 @@
         <div class="action-content">
             <h3>Manage Subjects</h3>
             <p>Configure curriculum subjects</p>
+        </div>
+    </a>
+    
+    <a href="{{ route('admin.departments.index') }}" class="action-card">
+        <div class="action-icon" style="background: #eff6ff; color: #003366;">🏢</div>
+        <div class="action-content">
+            <h3>Manage Departments</h3>
+            <p>Organize staff departments</p>
+        </div>
+    </a>
+    
+    <a href="{{ route('admin.staff-profiles.index') }}" class="action-card">
+        <div class="action-icon" style="background: #fef3c7; color: #FFB81C;">👥</div>
+        <div class="action-content">
+            <h3>Manage Staff</h3>
+            <p>Staff profiles and assignments</p>
         </div>
     </a>
 </div>
