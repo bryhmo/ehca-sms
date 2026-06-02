@@ -40,6 +40,7 @@ class DashboardController extends Controller
         }
 
         if ($user->hasRole('parent')) {
+            $data['parentStats'] = $this->getParentStatistics($user);
             return view('dashboard.parent', $data);
         }
 
@@ -84,6 +85,33 @@ class DashboardController extends Controller
             'promoted' => $promotedCount,
             'repeated' => $repeatedCount,
             'graduated' => $graduatedCount,
+        ];
+    }
+
+    /**
+     * Get parent-specific statistics for the dashboard
+     */
+    protected function getParentStatistics($user): array
+    {
+        // Load parent accounts with student relationships
+        $user->load([
+            'parentAccounts.student.currentClassAssignment.classArm.schoolClass',
+            'parentAccounts.student.currentClassAssignment.classArm.arm',
+            'parentAccounts.student.currentClassAssignment.academicSession',
+            'parentAccounts.student.currentClassAssignment.term',
+        ]);
+        
+        $children = $user->parentAccounts->map(fn($pa) => $pa->student);
+        
+        $totalChildren = $children->count();
+        $activeChildren = $children->where('status', \App\Enums\StudentStatus::Active)->count();
+        $graduatedChildren = $children->where('status', \App\Enums\StudentStatus::Graduated)->count();
+        
+        return [
+            'total_children' => $totalChildren,
+            'active_children' => $activeChildren,
+            'graduated_children' => $graduatedChildren,
+            'children' => $children,
         ];
     }
 }

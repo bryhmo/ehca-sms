@@ -287,26 +287,26 @@
 <div class="stat-grid">
     <div class="stat-card blue">
         <div class="stat-icon">👨‍👩‍👧‍👦</div>
-        <div class="stat-value">2</div>
+        <div class="stat-value">{{ $parentStats['total_children'] ?? 0 }}</div>
         <div class="stat-label">My Children</div>
-    </div>
-    
-    <div class="stat-card gold">
-        <div class="stat-icon">📚</div>
-        <div class="stat-value">14</div>
-        <div class="stat-label">Total Subjects</div>
     </div>
     
     <div class="stat-card green">
         <div class="stat-icon">✅</div>
-        <div class="stat-value">95%</div>
-        <div class="stat-label">Attendance Rate</div>
+        <div class="stat-value">{{ $parentStats['active_children'] ?? 0 }}</div>
+        <div class="stat-label">Active Students</div>
+    </div>
+    
+    <div class="stat-card gold">
+        <div class="stat-icon">🎓</div>
+        <div class="stat-value">{{ $parentStats['graduated_children'] ?? 0 }}</div>
+        <div class="stat-label">Graduated</div>
     </div>
     
     <div class="stat-card red">
-        <div class="stat-icon">💰</div>
-        <div class="stat-value">₦0</div>
-        <div class="stat-label">Outstanding Fees</div>
+        <div class="stat-icon">📅</div>
+        <div class="stat-value">{{ $activeSession->label ?? 'N/A' }}</div>
+        <div class="stat-label">Current Session</div>
     </div>
 </div>
 
@@ -319,71 +319,67 @@
                 <h2 class="card-title">My Children</h2>
             </div>
             
-            <!-- Child 1 -->
-            <div class="child-card">
-                <div class="child-header">
-                    <div class="child-avatar">AO</div>
-                    <div class="child-info">
-                        <h3>Adebayo Okonkwo</h3>
-                        <p>JSS 2A • Student ID: STU2024001</p>
+            @if(isset($parentStats['children']) && $parentStats['children']->count() > 0)
+                @foreach($parentStats['children'] as $child)
+                    <div class="child-card">
+                        <div class="child-header">
+                            <div class="child-avatar">
+                                {{ strtoupper(substr($child->first_name, 0, 1)) }}{{ strtoupper(substr($child->last_name, 0, 1)) }}
+                            </div>
+                            <div class="child-info">
+                                <h3>{{ $child->full_name }}</h3>
+                                <p>
+                                    @if($child->currentClassAssignment)
+                                        {{ $child->currentClassAssignment->classArm->schoolClass->name->value }}{{ $child->currentClassAssignment->classArm->arm->name->value }}
+                                    @else
+                                        Not Assigned
+                                    @endif
+                                    • {{ $child->student_id }}
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="child-stats">
+                            <div class="child-stat">
+                                <div class="child-stat-value">{{ $child->status->value }}</div>
+                                <div class="child-stat-label">Status</div>
+                            </div>
+                            <div class="child-stat">
+                                <div class="child-stat-value">
+                                    @if($child->currentClassAssignment)
+                                        {{ $child->currentClassAssignment->academicSession->label }}
+                                    @else
+                                        —
+                                    @endif
+                                </div>
+                                <div class="child-stat-label">Session</div>
+                            </div>
+                            <div class="child-stat">
+                                <div class="child-stat-value">
+                                    @if($child->currentClassAssignment)
+                                        {{ $child->currentClassAssignment->term->name->value }}
+                                    @else
+                                        —
+                                    @endif
+                                </div>
+                                <div class="child-stat-label">Term</div>
+                            </div>
+                        </div>
+                        
+                        <a href="{{ route('parent.children.show', $child) }}" class="btn-view">
+                            View Full Profile
+                            <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </a>
                     </div>
+                @endforeach
+            @else
+                <div style="padding: 2rem; text-align: center; color: #6b7280;">
+                    <p style="font-size: 1.125rem; margin-bottom: 0.5rem;">No children linked yet</p>
+                    <p style="font-size: 0.875rem;">Please contact the school administration to link your children to your account.</p>
                 </div>
-                
-                <div class="child-stats">
-                    <div class="child-stat">
-                        <div class="child-stat-value">85%</div>
-                        <div class="child-stat-label">Average Score</div>
-                    </div>
-                    <div class="child-stat">
-                        <div class="child-stat-value">96%</div>
-                        <div class="child-stat-label">Attendance</div>
-                    </div>
-                    <div class="child-stat">
-                        <div class="child-stat-value">2nd</div>
-                        <div class="child-stat-label">Class Position</div>
-                    </div>
-                </div>
-                
-                <a href="#" class="btn-view">
-                    View Full Report
-                    <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                    </svg>
-                </a>
-            </div>
-            
-            <!-- Child 2 -->
-            <div class="child-card">
-                <div class="child-header">
-                    <div class="child-avatar">CO</div>
-                    <div class="child-info">
-                        <h3>Chioma Okonkwo</h3>
-                        <p>JSS 1B • Student ID: STU2024045</p>
-                    </div>
-                </div>
-                
-                <div class="child-stats">
-                    <div class="child-stat">
-                        <div class="child-stat-value">78%</div>
-                        <div class="child-stat-label">Average Score</div>
-                    </div>
-                    <div class="child-stat">
-                        <div class="child-stat-value">94%</div>
-                        <div class="child-stat-label">Attendance</div>
-                    </div>
-                    <div class="child-stat">
-                        <div class="child-stat-value">5th</div>
-                        <div class="child-stat-label">Class Position</div>
-                    </div>
-                </div>
-                
-                <a href="#" class="btn-view">
-                    View Full Report
-                    <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                    </svg>
-                </a>
-            </div>
+            @endif
         </div>
     </div>
     

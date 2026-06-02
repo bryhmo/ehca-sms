@@ -118,6 +118,23 @@ Route::middleware(['auth', 'account.active', 'role:principal|super_administrator
     });
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Parent routes
+// ─────────────────────────────────────────────────────────────────────────────
+Route::middleware(['auth', 'account.active', 'role:parent'])
+    ->prefix('parent')
+    ->name('parent.')
+    ->group(function () {
+        // Parent Profile
+        Route::get('/profile', [\App\Http\Controllers\Parent\ParentController::class, 'profile'])->name('profile');
+        Route::get('/profile/edit', [\App\Http\Controllers\Parent\ParentController::class, 'edit'])->name('profile.edit');
+        Route::put('/profile', [\App\Http\Controllers\Parent\ParentController::class, 'update'])->name('profile.update');
+        
+        // Children Management
+        Route::get('/children', [\App\Http\Controllers\Parent\ParentController::class, 'children'])->name('children');
+        Route::get('/children/{student}', [\App\Http\Controllers\Parent\ParentController::class, 'showChild'])->name('children.show');
+    });
+
+// ─────────────────────────────────────────────────────────────────────────────
 // VP Academics routes
 // ─────────────────────────────────────────────────────────────────────────────
 Route::middleware(['auth', 'account.active', 'role:vp_academics|super_administrator'])
