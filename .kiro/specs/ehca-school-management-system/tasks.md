@@ -91,7 +91,7 @@ Full-stack Laravel 12 / PHP 8.2 / MySQL 8.0+ / Blade / Tailwind CSS / Alpine.js 
     - _Requirements: 1.2, 4.1, 10.1, 21.6_
 
 - [ ] 2. Phase 2 — Authentication & RBAC
-  - [~] 2.1 Implement Laravel Breeze authentication with custom user fields
+  - [x] 2.1 Implement Laravel Breeze authentication with custom user fields
     - Install and scaffold Laravel Breeze (Blade stack)
     - Customize login view to use Tailwind CSS (remove any Bootstrap references)
     - Add `is_active`, `failed_login_count`, `locked_at`, `last_login_at` fields to auth logic
@@ -107,7 +107,7 @@ Full-stack Laravel 12 / PHP 8.2 / MySQL 8.0+ / Blade / Tailwind CSS / Alpine.js 
     - Test session expiry redirects to login with expiry message
     - _Requirements: 22.1, 22.3, 7.4_
 
-  - [~] 2.3 Implement RBAC with Spatie Laravel-Permission
+  - [x] 2.3 Implement RBAC with Spatie Laravel-Permission
     - Create `RoleMiddleware` wrapping Spatie's `role` middleware for clean route grouping
     - Create `AuditMiddleware`: log route access for sensitive areas to `audit_logs`
     - Define permission constants in `app/Enums/Permission.php`

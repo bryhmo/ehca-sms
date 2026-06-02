@@ -121,4 +121,19 @@ class Student extends Model
     {
         return $this->hasOne(TransportAllocation::class);
     }
+
+    public function statusHistory(): HasMany
+    {
+        return $this->hasMany(StudentStatusHistory::class)->orderByDesc('effective_date');
+    }
+
+    public function transferHistory(): HasMany
+    {
+        return $this->hasMany(StudentTransferHistory::class)->orderByDesc('transfer_date');
+    }
+
+    public function promotionHistory(): HasMany
+    {
+        return $this->hasMany(PromotionHistory::class)->orderByDesc('promotion_date');
+    }
 }

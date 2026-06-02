@@ -22,7 +22,7 @@ class AuditLog extends Model
 
     protected $fillable = [
         'user_id',
-        'action_type',
+        'action',
         'model_type',
         'model_id',
         'before_values',

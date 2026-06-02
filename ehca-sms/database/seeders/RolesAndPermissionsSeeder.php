@@ -52,6 +52,14 @@ class RolesAndPermissionsSeeder extends Seeder
             'view-academic-reports',
             'view-financial-reports',
             'view-admin-reports',
+            // Student-specific permissions
+            'student.view',
+            'student.create',
+            'student.update',
+            'student.delete',
+            'student.transfer',
+            'student.promote',
+            'student.change_status',
         ];
 
         foreach ($permissions as $permission) {
@@ -76,6 +84,9 @@ class RolesAndPermissionsSeeder extends Seeder
             'view-financial-reports',
             'view-admin-reports',
             'manage-discipline',
+            'student.change_status',
+            'student.transfer',
+            'student.promote',
         ]);
 
         // VP Academics

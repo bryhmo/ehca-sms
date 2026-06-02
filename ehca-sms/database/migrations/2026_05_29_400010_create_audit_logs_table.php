@@ -17,7 +17,7 @@ return new class extends Migration
                 ->nullable()
                 ->constrained('users')
                 ->nullOnDelete();
-            $table->string('action_type', 100);
+            $table->string('action', 100);
             $table->string('model_type', 100)->nullable();
             $table->string('model_id', 36)->nullable();
             $table->json('before_values')->nullable();
@@ -28,7 +28,7 @@ return new class extends Migration
 
             $table->index(['user_id', 'created_at']);
             $table->index(['model_type', 'model_id']);
-            $table->index('action_type');
+            $table->index('action');
         });
     }
 

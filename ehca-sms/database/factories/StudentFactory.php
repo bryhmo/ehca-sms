@@ -7,6 +7,7 @@ use App\Enums\Gender;
 use App\Enums\Genotype;
 use App\Enums\StudentStatus;
 use App\Models\Student;
+use App\Models\StudentGuardian;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -36,6 +37,19 @@ class StudentFactory extends Factory
             'genotype'         => fake()->randomElement(Genotype::cases())->value,
             'status'           => StudentStatus::Active->value,
         ];
+    }
+
+    /**
+     * Configure the model factory.
+     */
+    public function configure(): static
+    {
+        return $this->afterCreating(function (Student $student) {
+            // Automatically create a guardian for each student
+            StudentGuardian::factory()->create([
+                'student_id' => $student->id,
+            ]);
+        });
     }
 
     /**
