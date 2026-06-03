@@ -379,6 +379,37 @@
     </div>
 </div>
 
+<!-- Employment Statistics -->
+<div style="margin-top: 2rem; margin-bottom: 1.5rem;">
+    <h2 style="font-size: 1.5rem; font-weight: 800; color: #003366; margin-bottom: 1.5rem;">Employment Overview</h2>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card blue">
+        <div class="stat-icon">💼</div>
+        <div class="stat-value">{{ $employmentStats['total_records'] ?? 0 }}</div>
+        <div class="stat-label">Total Employment Records</div>
+    </div>
+    
+    <div class="stat-card green">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value">{{ $employmentStats['active_records'] ?? 0 }}</div>
+        <div class="stat-label">Active Employees</div>
+    </div>
+    
+    <div class="stat-card gold">
+        <div class="stat-icon">🕐</div>
+        <div class="stat-value">{{ $employmentStats['full_time'] ?? 0 }}</div>
+        <div class="stat-label">Full-Time Employees</div>
+    </div>
+    
+    <div class="stat-card red">
+        <div class="stat-icon">📝</div>
+        <div class="stat-value">{{ $employmentStats['contract'] ?? 0 }}</div>
+        <div class="stat-label">Contract Employees</div>
+    </div>
+</div>
+
 <!-- Active Session Info -->
 <div class="session-card">
     <div class="session-header">

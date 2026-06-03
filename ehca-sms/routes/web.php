@@ -92,8 +92,52 @@ Route::middleware(['auth', 'account.active', 'role:super_administrator'])
         // Staff Profiles
         Route::resource('staff-profiles', StaffProfileController::class);
 
+        // Staff Qualifications
+        Route::resource('qualifications', \App\Http\Controllers\Admin\StaffQualificationController::class);
+        Route::get('qualifications/{qualification}/download', [\App\Http\Controllers\Admin\StaffQualificationController::class, 'downloadCertificate'])->name('qualifications.download');
+        Route::delete('qualifications/{qualification}/certificate', [\App\Http\Controllers\Admin\StaffQualificationController::class, 'deleteCertificate'])->name('qualifications.certificate.delete');
+
         // Students & Admissions
         Route::resource('admissions', AdmissionController::class);
+        
+        // Staff Reports
+        Route::prefix('reports')->name('reports.')->group(function () {
+            Route::get('staff-directory/{format?}', [\App\Http\Controllers\Admin\StaffReportController::class, 'staffDirectory'])
+                ->name('staff-directory')
+                ->where('format', 'pdf|excel');
+            Route::get('department-report/{format?}', [\App\Http\Controllers\Admin\StaffReportController::class, 'departmentReport'])
+                ->name('department')
+                ->where('format', 'pdf|excel');
+            Route::get('employment-report/{format?}', [\App\Http\Controllers\Admin\StaffReportController::class, 'employmentReport'])
+                ->name('employment')
+                ->where('format', 'pdf|excel');
+            Route::get('qualification-report/{format?}', [\App\Http\Controllers\Admin\StaffReportController::class, 'qualificationReport'])
+                ->name('qualification')
+                ->where('format', 'pdf|excel');
+        });
+    });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Employment History routes — Super Admin, Principal, VP Academics
+// ─────────────────────────────────────────────────────────────────────────────
+Route::middleware(['auth', 'account.active', 'role:super_administrator|principal|vp_academics'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('employment-history', [\App\Http\Controllers\Admin\EmploymentHistoryController::class, 'index'])->name('employment-history.index');
+        Route::get('employment-history/create', [\App\Http\Controllers\Admin\EmploymentHistoryController::class, 'create'])->name('employment-history.create');
+        Route::post('employment-history', [\App\Http\Controllers\Admin\EmploymentHistoryController::class, 'store'])->name('employment-history.store');
+        Route::get('employment-history/{employmentHistory}/edit', [\App\Http\Controllers\Admin\EmploymentHistoryController::class, 'edit'])->name('employment-history.edit');
+        Route::put('employment-history/{employmentHistory}', [\App\Http\Controllers\Admin\EmploymentHistoryController::class, 'update'])->name('employment-history.update');
+        Route::delete('employment-history/{employmentHistory}', [\App\Http\Controllers\Admin\EmploymentHistoryController::class, 'destroy'])->name('employment-history.destroy');
+    });
+
+// Employment History — Show route accessible by Teachers too (policy enforces own records only)
+Route::middleware(['auth', 'account.active', 'role:super_administrator|principal|vp_academics|teacher'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('employment-history/{employmentHistory}', [\App\Http\Controllers\Admin\EmploymentHistoryController::class, 'show'])->name('employment-history.show');
     });
 
 // Status change route — Super Admin & Principal

@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Announcement;
+use App\Models\EmploymentHistory;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\PromotionRecord;
@@ -11,6 +12,7 @@ use App\Models\Student;
 use App\Models\StudentScore;
 use App\Models\User;
 use App\Policies\AnnouncementPolicy;
+use App\Policies\EmploymentHistoryPolicy;
 use App\Policies\InvoicePolicy;
 use App\Policies\PaymentPolicy;
 use App\Policies\PromotionPolicy;
@@ -49,6 +51,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(ReportCard::class, ReportCardPolicy::class);
         Gate::policy(Announcement::class, AnnouncementPolicy::class);
         Gate::policy(PromotionRecord::class, PromotionPolicy::class);
+        Gate::policy(EmploymentHistory::class, EmploymentHistoryPolicy::class);
 
         // -----------------------------------------------------------------------
         // Define Gates

@@ -69,6 +69,16 @@ class RolesAndPermissionsSeeder extends Seeder
             // Department-specific permissions
             'department.manage',
             'department.view',
+            // Qualification-specific permissions
+            'qualification.view',
+            'qualification.create',
+            'qualification.update',
+            'qualification.delete',
+            // Employment history-specific permissions
+            'employment.view',
+            'employment.create',
+            'employment.update',
+            'employment.delete',
         ];
 
         foreach ($permissions as $permission) {
@@ -96,6 +106,14 @@ class RolesAndPermissionsSeeder extends Seeder
             'student.change_status',
             'student.transfer',
             'student.promote',
+            'qualification.view',
+            'qualification.create',
+            'qualification.update',
+            'qualification.delete',
+            'employment.view',
+            'employment.create',
+            'employment.update',
+            'employment.delete',
         ]);
 
         // VP Academics
@@ -105,6 +123,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'approve-scores',
             'view-academic-reports',
             'enter-scores',
+            'qualification.view',
+            'employment.view',
         ]);
 
         // VP Administration
@@ -112,6 +132,8 @@ class RolesAndPermissionsSeeder extends Seeder
         $vpAdministration->syncPermissions([
             'manage-discipline',
             'view-admin-reports',
+            'qualification.view',
+            'employment.view',
         ]);
 
         // Bursar
@@ -127,6 +149,9 @@ class RolesAndPermissionsSeeder extends Seeder
         $teacher->syncPermissions([
             'record-attendance',
             'enter-scores',
+            'qualification.view', // Can view own qualifications (policy enforces own records only)
+            // Note: Teachers do NOT have employment.view permission
+            // They can view their own employment history via policy check in EmploymentHistoryPolicy::view()
         ]);
 
         // Parent

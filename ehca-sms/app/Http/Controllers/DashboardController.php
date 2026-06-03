@@ -32,6 +32,18 @@ class DashboardController extends Controller
             $data['transferStats'] = $this->getTransferStatistics($activeSession?->id);
             $data['promotionStats'] = $this->getPromotionStatistics($activeSession?->id);
             $data['staffStats'] = $this->getStaffStatistics();
+            $data['employmentStats'] = $this->getEmploymentStatistics();
+            $data['qualificationAnalytics'] = $this->getQualificationAnalytics();
+            $data['departmentAnalytics'] = $this->getDepartmentAnalytics();
+            $data['staffWidgets'] = $this->getStaffWidgets();
+            
+            return view('dashboard.admin', $data);
+        }
+
+        if ($user->hasAnyRole(['vp_academics', 'vp_administration'])) {
+            $data['staffStats'] = $this->getStaffStatistics();
+            $data['qualificationAnalytics'] = $this->getQualificationAnalytics();
+            $data['departmentAnalytics'] = $this->getDepartmentAnalytics();
             
             return view('dashboard.admin', $data);
         }
@@ -124,8 +136,128 @@ class DashboardController extends Controller
         return [
             'total_staff' => \App\Models\StaffProfile::count(),
             'active_staff' => \App\Models\StaffProfile::where('employment_status', \App\Enums\EmploymentStatus::Active)->count(),
-            'teaching_staff' => \App\Models\StaffProfile::where('staff_type', 'Teaching')->count(),
-            'non_teaching_staff' => \App\Models\StaffProfile::where('staff_type', 'Non-Teaching')->count(),
+            'teaching_staff' => \App\Models\StaffProfile::where('staff_type', \App\Enums\StaffType::Teaching)->count(),
+            'non_teaching_staff' => \App\Models\StaffProfile::where('staff_type', \App\Enums\StaffType::NonTeaching)->count(),
+            'on_leave' => \App\Models\StaffProfile::where('employment_status', \App\Enums\EmploymentStatus::OnLeave)->count(),
+            'suspended' => \App\Models\StaffProfile::where('employment_status', \App\Enums\EmploymentStatus::Suspended)->count(),
+            'retired' => \App\Models\StaffProfile::where('employment_status', \App\Enums\EmploymentStatus::Retired)->count(),
+            'resigned' => \App\Models\StaffProfile::where('employment_status', \App\Enums\EmploymentStatus::Resigned)->count(),
+        ];
+    }
+
+    /**
+     * Get qualification analytics for the dashboard
+     */
+    protected function getQualificationAnalytics(): array
+    {
+        $totalQualifications = \App\Models\StaffQualification::count();
+        $staffWithQualifications = \App\Models\StaffProfile::has('qualifications')->count();
+        $staffWithoutQualifications = \App\Models\StaffProfile::doesntHave('qualifications')->count();
+        
+        // Get qualification distribution by type - convert enum to string value
+        $qualifications = \App\Models\StaffQualification::all();
+        $distributionByType = $qualifications->groupBy(function($qualification) {
+            return $qualification->qualification_type->value;
+        })->map(function($group) {
+            return $group->count();
+        })->toArray();
+        
+        return [
+            'total_qualifications' => $totalQualifications,
+            'staff_with_qualifications' => $staffWithQualifications,
+            'staff_without_qualifications' => $staffWithoutQualifications,
+            'distribution_by_type' => $distributionByType,
+        ];
+    }
+
+    /**
+     * Get department analytics for the dashboard
+     */
+    protected function getDepartmentAnalytics(): array
+    {
+        $departments = \App\Models\Department::withCount('staffProfiles')->get();
+        
+        $staffPerDepartment = $departments->pluck('staff_profiles_count', 'name')->toArray();
+        $departmentHeadCount = \App\Models\Department::whereNotNull('head_of_department_id')->count();
+        
+        $largestDepartment = $departments->sortByDesc('staff_profiles_count')->first();
+        $smallestDepartment = $departments->where('staff_profiles_count', '>', 0)->sortBy('staff_profiles_count')->first();
+        
+        return [
+            'staff_per_department' => $staffPerDepartment,
+            'department_head_count' => $departmentHeadCount,
+            'largest_department' => $largestDepartment ? [
+                'name' => $largestDepartment->name,
+                'staff_count' => $largestDepartment->staff_profiles_count,
+            ] : null,
+            'smallest_department' => $smallestDepartment ? [
+                'name' => $smallestDepartment->name,
+                'staff_count' => $smallestDepartment->staff_profiles_count,
+            ] : null,
+        ];
+    }
+
+    /**
+     * Get staff dashboard widgets data
+     */
+    protected function getStaffWidgets(): array
+    {
+        // Latest staff added (last 5)
+        $latestStaff = \App\Models\StaffProfile::with('user')
+            ->latest()
+            ->take(5)
+            ->get();
+        
+        // Recent promotions (last 5)
+        $recentPromotions = \App\Models\EmploymentHistory::with('staffProfile.user')
+            ->where('start_date', '>=', now()->subDays(30))
+            ->whereHas('staffProfile', function($q) {
+                // Check if this is a promotion by comparing with previous employment record
+            })
+            ->latest('start_date')
+            ->take(5)
+            ->get();
+        
+        // Recent department transfers (last 5)
+        $recentTransfers = \App\Models\EmploymentHistory::with(['staffProfile.user', 'department'])
+            ->where('start_date', '>=', now()->subDays(30))
+            ->whereNotNull('remarks')
+            ->where('remarks', 'like', '%transfer%')
+            ->latest('start_date')
+            ->take(5)
+            ->get();
+        
+        // Recent qualification updates (last 5)
+        $qualificationUpdates = \App\Models\StaffQualification::with('staffProfile.user')
+            ->latest('created_at')
+            ->take(5)
+            ->get();
+        
+        return [
+            'latest_staff' => $latestStaff,
+            'recent_promotions' => $recentPromotions,
+            'recent_transfers' => $recentTransfers,
+            'qualification_updates' => $qualificationUpdates,
+        ];
+    }
+
+    /**
+     * Get employment statistics for the dashboard
+     */
+    protected function getEmploymentStatistics(): array
+    {
+        $activeEmployments = \App\Models\EmploymentHistory::where(function($query) {
+            $query->whereNull('end_date')
+                  ->orWhere('end_date', '>=', now());
+        })->get();
+        
+        return [
+            'total_records' => \App\Models\EmploymentHistory::count(),
+            'active_records' => $activeEmployments->count(),
+            'full_time' => $activeEmployments->where('employment_type', \App\Enums\EmploymentType::FullTime)->count(),
+            'part_time' => $activeEmployments->where('employment_type', \App\Enums\EmploymentType::PartTime)->count(),
+            'contract' => $activeEmployments->where('employment_type', \App\Enums\EmploymentType::Contract)->count(),
+            'temporary' => $activeEmployments->where('employment_type', \App\Enums\EmploymentType::Temporary)->count(),
         ];
     }
 }
