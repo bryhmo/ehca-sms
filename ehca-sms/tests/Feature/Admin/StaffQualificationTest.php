@@ -238,11 +238,11 @@ class StaffQualificationTest extends TestCase
         Storage::fake('public');
 
         $oldCertificate = UploadedFile::fake()->create('old_cert.pdf', 1024);
-        Storage::disk('public')->put('staff/certificates/old_cert.pdf', $oldCertificate);
+        $oldPath = $oldCertificate->store('staff/certificates', 'public');
 
         $qualification = StaffQualification::factory()->create([
             'staff_profile_id' => $this->staffProfile->id,
-            'certificate_file' => 'staff/certificates/old_cert.pdf',
+            'certificate_file' => $oldPath,
         ]);
 
         $newCertificate = UploadedFile::fake()->create('new_cert.pdf', 1024);
@@ -260,7 +260,7 @@ class StaffQualificationTest extends TestCase
 
         $response->assertRedirect();
 
-        Storage::disk('public')->assertMissing('staff/certificates/old_cert.pdf');
+        Storage::disk('public')->assertMissing($oldPath);
         Storage::disk('public')->assertExists('staff/certificates/' . $newCertificate->hashName());
     }
 
@@ -320,11 +320,11 @@ class StaffQualificationTest extends TestCase
         Storage::fake('public');
 
         $certificate = UploadedFile::fake()->create('certificate.pdf', 1024);
-        Storage::disk('public')->put('staff/certificates/certificate.pdf', $certificate);
+        $certificatePath = $certificate->store('staff/certificates', 'public');
 
         $qualification = StaffQualification::factory()->create([
             'staff_profile_id' => $this->staffProfile->id,
-            'certificate_file' => 'staff/certificates/certificate.pdf',
+            'certificate_file' => $certificatePath,
         ]);
 
         $response = $this->actingAs($this->superAdmin)
@@ -334,7 +334,7 @@ class StaffQualificationTest extends TestCase
         $response->assertSessionHas('success');
 
         $this->assertModelMissing($qualification);
-        Storage::disk('public')->assertMissing('staff/certificates/certificate.pdf');
+        Storage::disk('public')->assertMissing($certificatePath);
     }
 
     /** @test */

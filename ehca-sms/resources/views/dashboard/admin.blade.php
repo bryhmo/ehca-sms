@@ -410,6 +410,165 @@
     </div>
 </div>
 
+<!-- Attendance Statistics -->
+@if(isset($attendanceStats))
+<div style="margin-top: 2rem; margin-bottom: 1.5rem;">
+    <h2 style="font-size: 1.5rem; font-weight: 800; color: #003366; margin-bottom: 1.5rem;">📊 Today's Attendance Overview</h2>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card blue">
+        <div class="stat-icon">📋</div>
+        <div class="stat-value">{{ $attendanceStats['attendance_rate'] }}%</div>
+        <div class="stat-label">Today's Attendance Rate</div>
+    </div>
+    
+    <div class="stat-card green">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value">{{ $attendanceStats['today_present'] ?? 0 }}</div>
+        <div class="stat-label">Students Present Today</div>
+    </div>
+    
+    <div class="stat-card red">
+        <div class="stat-icon">❌</div>
+        <div class="stat-value">{{ $attendanceStats['today_absent'] ?? 0 }}</div>
+        <div class="stat-label">Students Absent Today</div>
+    </div>
+    
+    <div class="stat-card gold">
+        <div class="stat-icon">⏰</div>
+        <div class="stat-value">{{ $attendanceStats['today_late'] ?? 0 }}</div>
+        <div class="stat-label">Students Late Today</div>
+    </div>
+    
+    <div class="stat-card blue">
+        <div class="stat-icon">ℹ️</div>
+        <div class="stat-value">{{ $attendanceStats['today_excused'] ?? 0 }}</div>
+        <div class="stat-label">Students Excused Today</div>
+    </div>
+    
+    <div class="stat-card green">
+        <div class="stat-icon">📈</div>
+        <div class="stat-value">{{ $attendanceStats['weekly_rate'] }}%</div>
+        <div class="stat-label">Weekly Attendance Rate</div>
+    </div>
+</div>
+
+@if($attendanceStats['by_class']->isNotEmpty())
+<div style="margin-top: 2rem;">
+    <div class="session-card">
+        <div class="session-header">
+            <div class="session-icon">🏫</div>
+            <h2 class="session-title">Attendance by Class (Today)</h2>
+        </div>
+        
+        <div style="display: grid; gap: 1rem;">
+            @foreach($attendanceStats['by_class'] as $classData)
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; background: #f8f9fa; border-radius: 12px;">
+                    <div>
+                        <span style="font-weight: 700; color: #003366; font-size: 1rem;">{{ $classData['class'] }}</span>
+                        <span style="font-size: 0.875rem; color: #6b7280; margin-left: 1rem;">
+                            {{ $classData['present'] }}/{{ $classData['total'] }} students
+                        </span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <div style="width: 120px; height: 8px; background: #e5e7eb; border-radius: 50px; overflow: hidden;">
+                            <div style="width: {{ $classData['rate'] }}%; height: 100%; background: {{ $classData['rate'] >= 90 ? '#10b981' : ($classData['rate'] >= 75 ? '#3b82f6' : '#f59e0b') }}; transition: width 0.3s;"></div>
+                        </div>
+                        <span style="font-weight: 700; color: #003366; font-size: 1rem; min-width: 50px; text-align: right;">
+                            {{ $classData['rate'] }}%
+                        </span>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</div>
+@endif
+@endif
+
+<!-- Examination Statistics -->
+@if(isset($examinationStats))
+<div style="margin-top: 2rem; margin-bottom: 1.5rem;">
+    <h2 style="font-size: 1.5rem; font-weight: 800; color: #003366; margin-bottom: 1.5rem;">📝 Examination Management</h2>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card blue">
+        <div class="stat-icon">📝</div>
+        <div class="stat-value">{{ $examinationStats['total_examinations'] }}</div>
+        <div class="stat-label">Total Examinations</div>
+    </div>
+    
+    <div class="stat-card green">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value">{{ $examinationStats['published_examinations'] }}</div>
+        <div class="stat-label">Published Examinations</div>
+    </div>
+    
+    <div class="stat-card gold">
+        <div class="stat-icon">📋</div>
+        <div class="stat-value">{{ $examinationStats['total_schedules'] }}</div>
+        <div class="stat-label">Total Schedules</div>
+    </div>
+    
+    <div class="stat-card red">
+        <div class="stat-icon">⚙️</div>
+        <div class="stat-value">{{ $examinationStats['assessment_configurations'] }}</div>
+        <div class="stat-label">Assessment Configurations</div>
+    </div>
+</div>
+
+@if($examinationStats['upcoming_exams']->isNotEmpty())
+<div style="margin-top: 2rem;">
+    <div class="session-card">
+        <div class="session-header">
+            <div class="session-icon">📅</div>
+            <h2 class="session-title">Upcoming Examinations</h2>
+        </div>
+        
+        <div style="display: grid; gap: 1rem;">
+            @foreach($examinationStats['upcoming_exams'] as $upcomingExam)
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 1.25rem; background: #f8f9fa; border-radius: 12px; border-left: 4px solid #003366;">
+                    <div style="flex: 1;">
+                        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+                            <span style="font-weight: 700; color: #003366; font-size: 1rem;">{{ $upcomingExam['exam_name'] }}</span>
+                            <span style="padding: 0.25rem 0.75rem; background: #eff6ff; color: #003366; border-radius: 6px; font-size: 0.75rem; font-weight: 600;">{{ $upcomingExam['subject'] }}</span>
+                        </div>
+                        <div style="display: flex; gap: 1.5rem; font-size: 0.875rem; color: #6b7280;">
+                            <span style="display: flex; align-items: center; gap: 0.5rem;">
+                                <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                                </svg>
+                                {{ $upcomingExam['class'] }}
+                            </span>
+                            <span style="display: flex; align-items: center; gap: 0.5rem;">
+                                <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                {{ $upcomingExam['time'] }}
+                            </span>
+                        </div>
+                    </div>
+                    <div style="text-align: right; min-width: 120px;">
+                        <div style="font-size: 0.75rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Scheduled</div>
+                        <div style="font-weight: 700; color: #003366; font-size: 0.9375rem;">{{ \Carbon\Carbon::parse($upcomingExam['date'])->format('d M Y') }}</div>
+                        <div style="font-size: 0.75rem; color: #10b981; font-weight: 600; margin-top: 0.25rem;">{{ \Carbon\Carbon::parse($upcomingExam['date'])->diffForHumans() }}</div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+        
+        <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 2px solid #f3f4f6; display: flex; justify-content: center;">
+            <a href="{{ route('academic.examinations.index') }}" style="padding: 0.75rem 1.5rem; background: #003366; color: white; border-radius: 8px; font-size: 0.9375rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; transition: all 0.3s;">
+                <span>📝</span> View All Examinations
+            </a>
+        </div>
+    </div>
+</div>
+@endif
+@endif
+
 <!-- Active Session Info -->
 <div class="session-card">
     <div class="session-header">
@@ -516,6 +675,24 @@
             <p>Staff profiles and assignments</p>
         </div>
     </a>
+    
+    @can('create', \App\Models\Examination::class)
+    <a href="{{ route('academic.examinations.index') }}" class="action-card">
+        <div class="action-icon" style="background: #eff6ff; color: #003366;">📝</div>
+        <div class="action-content">
+            <h3>Examination Management</h3>
+            <p>Configure exams and schedules</p>
+        </div>
+    </a>
+    
+    <a href="{{ route('academic.assessment-configurations.index') }}" class="action-card">
+        <div class="action-icon" style="background: #d1fae5; color: #10b981;">⚙️</div>
+        <div class="action-content">
+            <h3>Assessment Configurations</h3>
+            <p>Set grading weights</p>
+        </div>
+    </a>
+    @endcan
 </div>
 
 <!-- System Info -->

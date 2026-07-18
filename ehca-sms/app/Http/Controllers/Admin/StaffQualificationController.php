@@ -147,12 +147,10 @@ class StaffQualificationController extends Controller
     {
         $this->authorize('delete', $qualification);
 
-        $staffProfileId = $qualification->staff_profile_id;
-
         $this->qualificationService->deleteQualification($qualification);
 
         return redirect()
-            ->route('admin.staff.show', $staffProfileId)
+            ->route('admin.qualifications.index')
             ->with('success', 'Staff qualification deleted successfully.');
     }
 
@@ -167,9 +165,7 @@ class StaffQualificationController extends Controller
             abort(404, 'Certificate file not found.');
         }
 
-        $filePath = storage_path('app/public/' . $qualification->certificate_file);
-
-        if (!file_exists($filePath)) {
+        if (!Storage::disk('public')->exists($qualification->certificate_file)) {
             abort(404, 'Certificate file not found.');
         }
 

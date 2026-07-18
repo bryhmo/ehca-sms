@@ -1,6 +1,10 @@
 <?php
 
+use App\Http\Controllers\Academic\AssessmentConfigurationController;
+use App\Http\Controllers\Academic\AttendanceController;
 use App\Http\Controllers\Academic\ClassArmSubjectController;
+use App\Http\Controllers\Academic\ExaminationController;
+use App\Http\Controllers\Academic\ExaminationScheduleController;
 use App\Http\Controllers\Academic\TeacherSubjectController;
 use App\Http\Controllers\Admin\AcademicSessionController;
 use App\Http\Controllers\Admin\AdmissionController;
@@ -92,11 +96,6 @@ Route::middleware(['auth', 'account.active', 'role:super_administrator'])
         // Staff Profiles
         Route::resource('staff-profiles', StaffProfileController::class);
 
-        // Staff Qualifications
-        Route::resource('qualifications', \App\Http\Controllers\Admin\StaffQualificationController::class);
-        Route::get('qualifications/{qualification}/download', [\App\Http\Controllers\Admin\StaffQualificationController::class, 'downloadCertificate'])->name('qualifications.download');
-        Route::delete('qualifications/{qualification}/certificate', [\App\Http\Controllers\Admin\StaffQualificationController::class, 'deleteCertificate'])->name('qualifications.certificate.delete');
-
         // Students & Admissions
         Route::resource('admissions', AdmissionController::class);
         
@@ -130,14 +129,26 @@ Route::middleware(['auth', 'account.active', 'role:super_administrator|principal
         Route::get('employment-history/{employmentHistory}/edit', [\App\Http\Controllers\Admin\EmploymentHistoryController::class, 'edit'])->name('employment-history.edit');
         Route::put('employment-history/{employmentHistory}', [\App\Http\Controllers\Admin\EmploymentHistoryController::class, 'update'])->name('employment-history.update');
         Route::delete('employment-history/{employmentHistory}', [\App\Http\Controllers\Admin\EmploymentHistoryController::class, 'destroy'])->name('employment-history.destroy');
+        
+        // Staff Qualifications — Principal can manage qualifications
+        Route::get('qualifications', [\App\Http\Controllers\Admin\StaffQualificationController::class, 'index'])->name('qualifications.index');
+        Route::get('qualifications/create', [\App\Http\Controllers\Admin\StaffQualificationController::class, 'create'])->name('qualifications.create');
+        Route::post('qualifications', [\App\Http\Controllers\Admin\StaffQualificationController::class, 'store'])->name('qualifications.store');
+        Route::get('qualifications/{qualification}/edit', [\App\Http\Controllers\Admin\StaffQualificationController::class, 'edit'])->name('qualifications.edit');
+        Route::put('qualifications/{qualification}', [\App\Http\Controllers\Admin\StaffQualificationController::class, 'update'])->name('qualifications.update');
+        Route::delete('qualifications/{qualification}', [\App\Http\Controllers\Admin\StaffQualificationController::class, 'destroy'])->name('qualifications.destroy');
+        Route::get('qualifications/{qualification}/download', [\App\Http\Controllers\Admin\StaffQualificationController::class, 'downloadCertificate'])->name('qualifications.download');
+        Route::delete('qualifications/{qualification}/certificate', [\App\Http\Controllers\Admin\StaffQualificationController::class, 'deleteCertificate'])->name('qualifications.certificate.delete');
     });
 
 // Employment History — Show route accessible by Teachers too (policy enforces own records only)
+// Staff Qualifications — Show route accessible by Teachers too (policy enforces own records only)
 Route::middleware(['auth', 'account.active', 'role:super_administrator|principal|vp_academics|teacher'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
         Route::get('employment-history/{employmentHistory}', [\App\Http\Controllers\Admin\EmploymentHistoryController::class, 'show'])->name('employment-history.show');
+        Route::get('qualifications/{qualification}', [\App\Http\Controllers\Admin\StaffQualificationController::class, 'show'])->name('qualifications.show');
     });
 
 // Status change route — Super Admin & Principal
@@ -155,6 +166,10 @@ Route::middleware(['auth', 'account.active', 'role:super_administrator|principal
         Route::get('admin/students/{student}/promote', [\App\Http\Controllers\Admin\StudentPromotionController::class, 'create'])->name('students.promote.create');
         Route::post('admin/students/{student}/promote', [\App\Http\Controllers\Admin\StudentPromotionController::class, 'store'])->name('students.promote.store');
         Route::get('admin/promotions', [\App\Http\Controllers\Admin\StudentPromotionController::class, 'index'])->name('promotions.index');
+        
+        // Staff Status Management — Super Admin & Principal only
+        Route::post('admin/staff-profiles/{staffProfile}/status', [\App\Http\Controllers\Admin\StaffStatusController::class, 'store'])->name('staff-profiles.status.store');
+        Route::get('admin/staff-profiles/{staffProfile}/status-history', [\App\Http\Controllers\Admin\StaffStatusController::class, 'history'])->name('staff-profiles.status.history');
     });
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -203,6 +218,66 @@ Route::middleware(['auth', 'account.active', 'role:vp_academics|super_administra
 
         // Teacher Subject Assignments
         Route::resource('teacher-subjects', TeacherSubjectController::class)->only(['index', 'store', 'destroy']);
+        
+        // Examination Management
+        Route::resource('examinations', ExaminationController::class);
+        Route::post('examinations/{examination}/publish', [ExaminationController::class, 'publish'])->name('examinations.publish');
+        Route::post('examinations/{examination}/unpublish', [ExaminationController::class, 'unpublish'])->name('examinations.unpublish');
+        
+        // Examination Schedules
+        Route::post('examinations/{examination}/schedules', [ExaminationScheduleController::class, 'store'])->name('examinations.schedules.store');
+        Route::put('examinations/{examination}/schedules/{schedule}', [ExaminationScheduleController::class, 'update'])->name('examinations.schedules.update');
+        Route::delete('examinations/{examination}/schedules/{schedule}', [ExaminationScheduleController::class, 'destroy'])->name('examinations.schedules.destroy');
+        
+        // Examination Scores - Approval and Analytics
+        Route::post('examination-scores/bulk-approve', [\App\Http\Controllers\Academic\ExaminationScoreController::class, 'bulkApprove'])->name('examination-scores.bulk-approve');
+        Route::post('examination-scores/{score}/approve', [\App\Http\Controllers\Academic\ExaminationScoreController::class, 'approve'])->name('examination-scores.approve');
+        Route::post('examination-scores/{score}/return-to-draft', [\App\Http\Controllers\Academic\ExaminationScoreController::class, 'returnToDraft'])->name('examination-scores.return-to-draft');
+        Route::get('examinations/{examination}/analytics', [\App\Http\Controllers\Academic\ExaminationScoreController::class, 'analytics'])->name('examinations.analytics');
+        Route::get('examination-scores/subject-stats', [\App\Http\Controllers\Academic\ExaminationScoreController::class, 'subjectStats'])->name('examination-scores.subject-stats');
+        
+        // Assessment Configurations
+        Route::resource('assessment-configurations', AssessmentConfigurationController::class);
+    });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Examination Scores — Teachers, VP Academics, Principal, Super Admin
+// ─────────────────────────────────────────────────────────────────────────────
+Route::middleware(['auth', 'account.active', 'role:super_administrator|principal|vp_academics|teacher'])
+    ->prefix('academic')
+    ->name('academic.')
+    ->group(function () {
+        // Examination Scores CRUD
+        Route::resource('examination-scores', \App\Http\Controllers\Academic\ExaminationScoreController::class)
+            ->parameters(['examination-scores' => 'score']);
+        Route::post('examination-scores/{score}/submit', [\App\Http\Controllers\Academic\ExaminationScoreController::class, 'submit'])->name('examination-scores.submit');
+        Route::post('examination-scores/bulk-submit', [\App\Http\Controllers\Academic\ExaminationScoreController::class, 'bulkSubmit'])->name('examination-scores.bulk-submit');
+    });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Attendance routes — Super Admin, Principal, VP Academics, Teachers
+// ─────────────────────────────────────────────────────────────────────────────
+Route::middleware(['auth', 'account.active', 'role:super_administrator|principal|vp_academics|teacher'])
+    ->prefix('academic')
+    ->name('academic.')
+    ->group(function () {
+        // Attendance Management
+        Route::get('attendance', [AttendanceController::class, 'index'])->name('attendance.index');
+        Route::get('attendance/create', [AttendanceController::class, 'create'])->name('attendance.create');
+        Route::post('attendance/bulk', [AttendanceController::class, 'storeBulk'])->name('attendance.bulk');
+        Route::get('attendance/class/{classArm}/stats', [AttendanceController::class, 'classStats'])->name('attendance.class-stats');
+        Route::get('attendance/student/{student}/history', [AttendanceController::class, 'studentHistory'])->name('attendance.student-history');
+        Route::delete('attendance/{attendanceRecord}', [AttendanceController::class, 'destroy'])->name('attendance.destroy');
+    });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Parent Attendance View — Read-only access for linked children
+// ─────────────────────────────────────────────────────────────────────────────
+Route::middleware(['auth', 'account.active', 'role:parent'])
+    ->prefix('parent')
+    ->name('parent.')
+    ->group(function () {
+        Route::get('children/{student}/attendance', [AttendanceController::class, 'studentHistory'])->name('children.attendance');
     });
 
 // ─────────────────────────────────────────────────────────────────────────────

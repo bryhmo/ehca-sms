@@ -36,6 +36,8 @@ class DashboardController extends Controller
             $data['qualificationAnalytics'] = $this->getQualificationAnalytics();
             $data['departmentAnalytics'] = $this->getDepartmentAnalytics();
             $data['staffWidgets'] = $this->getStaffWidgets();
+            $data['attendanceStats'] = $this->getAttendanceStatistics();
+            $data['examinationStats'] = $this->getExaminationStatistics($activeSession?->id, $activeTerm?->id);
             
             return view('dashboard.admin', $data);
         }
@@ -44,16 +46,20 @@ class DashboardController extends Controller
             $data['staffStats'] = $this->getStaffStatistics();
             $data['qualificationAnalytics'] = $this->getQualificationAnalytics();
             $data['departmentAnalytics'] = $this->getDepartmentAnalytics();
+            $data['attendanceStats'] = $this->getAttendanceStatistics();
+            $data['examinationStats'] = $this->getExaminationStatistics($activeSession?->id, $activeTerm?->id);
             
             return view('dashboard.admin', $data);
         }
 
         if ($user->hasRole('teacher')) {
+            $data['teacherAttendance'] = $this->getTeacherAttendanceData($user);
             return view('dashboard.teacher', $data);
         }
 
         if ($user->hasRole('parent')) {
             $data['parentStats'] = $this->getParentStatistics($user);
+            $data['parentAttendance'] = $this->getParentAttendanceData($user);
             return view('dashboard.parent', $data);
         }
 
@@ -258,6 +264,223 @@ class DashboardController extends Controller
             'part_time' => $activeEmployments->where('employment_type', \App\Enums\EmploymentType::PartTime)->count(),
             'contract' => $activeEmployments->where('employment_type', \App\Enums\EmploymentType::Contract)->count(),
             'temporary' => $activeEmployments->where('employment_type', \App\Enums\EmploymentType::Temporary)->count(),
+        ];
+    }
+
+    /**
+     * Get attendance statistics for admin/academic dashboard
+     */
+    protected function getAttendanceStatistics(): array
+    {
+        // Today's attendance
+        $today = now()->toDateString();
+        $todayRecords = \App\Models\AttendanceRecord::whereDate('date', $today)->get();
+        
+        $todayPresent = $todayRecords->where('status', \App\Enums\AttendanceStatus::Present)->count();
+        $todayAbsent = $todayRecords->where('status', \App\Enums\AttendanceStatus::Absent)->count();
+        $todayLate = $todayRecords->where('status', \App\Enums\AttendanceStatus::Late)->count();
+        $todayExcused = $todayRecords->where('status', \App\Enums\AttendanceStatus::Excused)->count();
+        $todayTotal = $todayRecords->count();
+        
+        $attendanceRate = $todayTotal > 0 
+            ? round((($todayPresent + $todayLate) / $todayTotal) * 100, 1) 
+            : 0;
+        
+        // Weekly summary (last 7 days)
+        $weekStart = now()->subDays(6)->toDateString();
+        $weekRecords = \App\Models\AttendanceRecord::whereBetween('date', [$weekStart, $today])->get();
+        
+        $weeklyAttendanceRate = $weekRecords->count() > 0 
+            ? round((($weekRecords->whereIn('status', [\App\Enums\AttendanceStatus::Present, \App\Enums\AttendanceStatus::Late])->count()) / $weekRecords->count()) * 100, 1) 
+            : 0;
+        
+        // Attendance by class (today)
+        $attendanceByClass = \App\Models\ClassArm::with(['schoolClass', 'arm'])
+            ->get()
+            ->map(function($classArm) use ($today) {
+                $records = \App\Models\AttendanceRecord::where('class_arm_id', $classArm->id)
+                    ->whereDate('date', $today)
+                    ->get();
+                
+                $total = $records->count();
+                $present = $records->where('status', \App\Enums\AttendanceStatus::Present)->count();
+                $rate = $total > 0 ? round(($present / $total) * 100, 1) : 0;
+                
+                return [
+                    'class' => $classArm->schoolClass->name->value . ' ' . $classArm->arm->name->value,
+                    'present' => $present,
+                    'total' => $total,
+                    'rate' => $rate,
+                ];
+            })
+            ->filter(fn($item) => $item['total'] > 0)
+            ->sortByDesc('rate')
+            ->take(10)
+            ->values();
+        
+        return [
+            'today_present' => $todayPresent,
+            'today_absent' => $todayAbsent,
+            'today_late' => $todayLate,
+            'today_excused' => $todayExcused,
+            'today_total' => $todayTotal,
+            'attendance_rate' => $attendanceRate,
+            'weekly_rate' => $weeklyAttendanceRate,
+            'by_class' => $attendanceByClass,
+        ];
+    }
+
+    /**
+     * Get attendance data for teacher dashboard
+     */
+    protected function getTeacherAttendanceData($user): array
+    {
+        $today = now()->toDateString();
+        
+        // Get classes assigned to this teacher
+        $assignedClasses = \App\Models\ClassArmTeacher::where('teacher_user_id', $user->id)
+            ->with(['classArm.schoolClass', 'classArm.arm'])
+            ->get();
+        
+        // Check which classes need attendance for today
+        $classesRequiringAttendance = $assignedClasses->filter(function($assignment) use ($today) {
+            $hasAttendance = \App\Models\AttendanceRecord::where('class_arm_id', $assignment->class_arm_id)
+                ->whereDate('date', $today)
+                ->exists();
+            
+            return !$hasAttendance;
+        })->map(function($assignment) {
+            return [
+                'id' => $assignment->class_arm_id,
+                'name' => $assignment->classArm->schoolClass->name->value . ' ' . $assignment->classArm->arm->name->value,
+            ];
+        });
+        
+        // Today's attendance summary for teacher's classes
+        $todayRecords = \App\Models\AttendanceRecord::whereIn('class_arm_id', $assignedClasses->pluck('class_arm_id'))
+            ->whereDate('date', $today)
+            ->get();
+        
+        return [
+            'classes_requiring_attention' => $classesRequiringAttendance->values(),
+            'today_present' => $todayRecords->where('status', \App\Enums\AttendanceStatus::Present)->count(),
+            'today_absent' => $todayRecords->where('status', \App\Enums\AttendanceStatus::Absent)->count(),
+            'today_late' => $todayRecords->where('status', \App\Enums\AttendanceStatus::Late)->count(),
+            'today_total' => $todayRecords->count(),
+        ];
+    }
+
+    /**
+     * Get attendance data for parent dashboard
+     */
+    protected function getParentAttendanceData($user): array
+    {
+        // Get all children
+        $children = $user->parentAccounts->map(fn($pa) => $pa->student);
+        
+        $childrenAttendance = $children->map(function($child) {
+            $records = $child->attendanceRecords;
+            $total = $records->count();
+            
+            $present = $records->where('status', \App\Enums\AttendanceStatus::Present)->count();
+            $late = $records->where('status', \App\Enums\AttendanceStatus::Late)->count();
+            
+            $attendanceRate = $total > 0 
+                ? round((($present + $late) / $total) * 100, 1) 
+                : 0;
+            
+            // Recent absences (last 5)
+            $recentAbsences = $child->attendanceRecords()
+                ->where('status', \App\Enums\AttendanceStatus::Absent)
+                ->orderBy('date', 'desc')
+                ->take(5)
+                ->get();
+            
+            return [
+                'student_id' => $child->id,
+                'student_name' => $child->full_name,
+                'attendance_rate' => $attendanceRate,
+                'total_days' => $total,
+                'present' => $present,
+                'absent' => $records->where('status', \App\Enums\AttendanceStatus::Absent)->count(),
+                'late' => $late,
+                'recent_absences' => $recentAbsences,
+            ];
+        });
+        
+        // Recent attendance records across all children (last 10)
+        $recentRecords = \App\Models\AttendanceRecord::whereIn('student_id', $children->pluck('id'))
+            ->with(['student', 'classArm.schoolClass', 'classArm.arm'])
+            ->orderBy('date', 'desc')
+            ->take(10)
+            ->get();
+        
+        return [
+            'children_attendance' => $childrenAttendance,
+            'recent_records' => $recentRecords,
+        ];
+    }
+
+    /**
+     * Get examination statistics for the dashboard
+     */
+    protected function getExaminationStatistics(?string $sessionId = null, ?string $termId = null): array
+    {
+        $query = \App\Models\Examination::query();
+        
+        if ($sessionId) {
+            $query->where('academic_session_id', $sessionId);
+        }
+        
+        if ($termId) {
+            $query->where('term_id', $termId);
+        }
+        
+        $totalExaminations = $query->count();
+        $publishedExaminations = (clone $query)->where('is_published', true)->count();
+        $unpublishedExaminations = (clone $query)->where('is_published', false)->count();
+        
+        // Get scheduled examinations
+        $examinationIds = $query->pluck('id');
+        $totalSchedules = \App\Models\ExaminationSchedule::whereIn('examination_id', $examinationIds)->count();
+        
+        // Get upcoming examinations (scheduled in the future)
+        $upcomingExams = \App\Models\ExaminationSchedule::whereIn('examination_id', $examinationIds)
+            ->where('scheduled_date', '>=', now())
+            ->orderBy('scheduled_date')
+            ->with(['examination', 'subject', 'classArm.schoolClass', 'classArm.arm'])
+            ->take(5)
+            ->get()
+            ->map(function($schedule) {
+                return [
+                    'exam_name' => $schedule->examination->name,
+                    'subject' => $schedule->subject->name,
+                    'class' => $schedule->classArm->schoolClass->name->value . ' ' . $schedule->classArm->arm->name->value,
+                    'date' => $schedule->scheduled_date,
+                    'time' => \Carbon\Carbon::parse($schedule->start_time)->format('H:i') . ' - ' . \Carbon\Carbon::parse($schedule->end_time)->format('H:i'),
+                ];
+            });
+        
+        // Assessment configurations count
+        $assessmentConfigQuery = \App\Models\AssessmentConfiguration::query();
+        
+        if ($sessionId) {
+            $assessmentConfigQuery->where('academic_session_id', $sessionId);
+        }
+        
+        if ($termId) {
+            $assessmentConfigQuery->where('term_id', $termId);
+        }
+        
+        $totalAssessmentConfigs = $assessmentConfigQuery->count();
+        
+        return [
+            'total_examinations' => $totalExaminations,
+            'published_examinations' => $publishedExaminations,
+            'unpublished_examinations' => $unpublishedExaminations,
+            'total_schedules' => $totalSchedules,
+            'upcoming_exams' => $upcomingExams,
+            'assessment_configurations' => $totalAssessmentConfigs,
         ];
     }
 }

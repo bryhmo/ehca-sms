@@ -11,6 +11,14 @@ class StudentClassAssignment extends Model
 {
     use HasFactory, HasUuids;
 
+    /**
+     * Create a new factory instance for the model.
+     */
+    protected static function newFactory()
+    {
+        return \Database\Factories\StudentClassAssignmentFactory::new();
+    }
+
     protected $table = 'student_class_assignments';
 
     protected $fillable = [

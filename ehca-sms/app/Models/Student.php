@@ -87,6 +87,11 @@ class Student extends Model
         return $this->hasMany(StudentScore::class);
     }
 
+    public function examinationScores(): HasMany
+    {
+        return $this->hasMany(ExaminationScore::class);
+    }
+
     public function reportCards(): HasMany
     {
         return $this->hasMany(ReportCard::class);
@@ -135,5 +140,46 @@ class Student extends Model
     public function promotionHistory(): HasMany
     {
         return $this->hasMany(PromotionHistory::class)->orderByDesc('promotion_date');
+    }
+
+    // -------------------------------------------------------------------------
+    // Attendance Helpers
+    // -------------------------------------------------------------------------
+
+    /**
+     * Get attendance statistics for the student.
+     */
+    public function getAttendanceStatistics(?string $startDate = null, ?string $endDate = null): array
+    {
+        $query = $this->attendanceRecords();
+
+        if ($startDate) {
+            $query->where('date', '>=', $startDate);
+        }
+        if ($endDate) {
+            $query->where('date', '<=', $endDate);
+        }
+
+        $records = $query->get();
+        $totalDays = $records->count();
+
+        return [
+            'total_days'        => $totalDays,
+            'present_count'     => $records->where('status', \App\Enums\AttendanceStatus::Present)->count(),
+            'absent_count'      => $records->where('status', \App\Enums\AttendanceStatus::Absent)->count(),
+            'late_count'        => $records->where('status', \App\Enums\AttendanceStatus::Late)->count(),
+            'excused_count'     => $records->where('status', \App\Enums\AttendanceStatus::Excused)->count(),
+            'attendance_rate'   => $totalDays > 0
+                ? round(($records->whereIn('status', [\App\Enums\AttendanceStatus::Present, \App\Enums\AttendanceStatus::Late])->count() / $totalDays) * 100, 2)
+                : 0,
+        ];
+    }
+
+    /**
+     * Get attendance rate as a percentage.
+     */
+    public function getAttendanceRate(?string $startDate = null, ?string $endDate = null): float
+    {
+        return $this->getAttendanceStatistics($startDate, $endDate)['attendance_rate'];
     }
 }

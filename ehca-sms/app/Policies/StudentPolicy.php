@@ -20,6 +20,12 @@ class StudentPolicy
      */
     public function view(User $user, Student $student): bool
     {
+        // Parents can view their linked children
+        if ($user->hasRole('parent')) {
+            return $user->parentAccounts()->where('student_id', $student->id)->exists();
+        }
+
+        // Other roles need student.view permission
         return $user->can('student.view');
     }
 

@@ -11,7 +11,8 @@ class AcademicSessionFactory extends Factory
 
     public function definition(): array
     {
-        $year = fake()->numberBetween(2020, 2030);
+        // Use unique() to avoid duplicate labels
+        $year = fake()->unique()->numberBetween(2020, 2030);
         
         return [
             'label' => "{$year}/" . ($year + 1),

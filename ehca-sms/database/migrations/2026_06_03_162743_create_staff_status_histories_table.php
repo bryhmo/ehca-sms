@@ -13,13 +13,16 @@ return new class extends Migration
     {
         Schema::create('staff_status_histories', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignUuid('staff_profile_id')->constrained('staff_profiles')->cascadeOnDelete();
-            $table->enum('old_status', ['Active', 'On Leave', 'Suspended', 'Retired', 'Resigned'])->nullable();
-            $table->enum('new_status', ['Active', 'On Leave', 'Suspended', 'Retired', 'Resigned']);
+            $table->foreignUuid('staff_profile_id')->constrained('staff_profiles')->onDelete('cascade');
+            $table->string('old_status');
+            $table->string('new_status');
             $table->text('reason')->nullable();
+            $table->foreignUuid('changed_by')->constrained('users')->onDelete('cascade');
             $table->date('effective_date');
-            $table->foreignUuid('changed_by')->constrained('users')->cascadeOnDelete();
             $table->timestamps();
+
+            $table->index(['staff_profile_id', 'created_at']);
+            $table->index('effective_date');
         });
     }
 

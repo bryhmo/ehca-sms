@@ -79,6 +79,17 @@ class RolesAndPermissionsSeeder extends Seeder
             'employment.create',
             'employment.update',
             'employment.delete',
+            // Attendance-specific permissions
+            'attendance.view',
+            'attendance.create',
+            'attendance.update',
+            'attendance.delete',
+            // Examination-specific permissions
+            'examination.view',
+            'examination.create',
+            'examination.update',
+            'examination.delete',
+            'examination.configure',
         ];
 
         foreach ($permissions as $permission) {
@@ -106,6 +117,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'student.change_status',
             'student.transfer',
             'student.promote',
+            'staff.change_status',
             'qualification.view',
             'qualification.create',
             'qualification.update',
@@ -114,6 +126,15 @@ class RolesAndPermissionsSeeder extends Seeder
             'employment.create',
             'employment.update',
             'employment.delete',
+            'attendance.view',
+            'attendance.create',
+            'attendance.update',
+            'attendance.delete',
+            'examination.view',
+            'examination.create',
+            'examination.update',
+            'examination.delete',
+            'examination.configure',
         ]);
 
         // VP Academics
@@ -125,6 +146,15 @@ class RolesAndPermissionsSeeder extends Seeder
             'enter-scores',
             'qualification.view',
             'employment.view',
+            'attendance.view',
+            'attendance.create',
+            'attendance.update',
+            'attendance.delete',
+            'examination.view',
+            'examination.create',
+            'examination.update',
+            'examination.delete',
+            'examination.configure',
         ]);
 
         // VP Administration
@@ -150,8 +180,15 @@ class RolesAndPermissionsSeeder extends Seeder
             'record-attendance',
             'enter-scores',
             'qualification.view', // Can view own qualifications (policy enforces own records only)
+            'attendance.view',
+            'attendance.create',
+            'attendance.update',
+            'examination.view', // Teachers can view examinations only
             // Note: Teachers do NOT have employment.view permission
             // They can view their own employment history via policy check in EmploymentHistoryPolicy::view()
+            // Note: Teachers do NOT have attendance.delete permission
+            // Teachers can mark attendance only for their assigned classes (policy enforced)
+            // Note: Teachers do NOT have examination CRUD or configure permissions
         ]);
 
         // Parent

@@ -33,6 +33,7 @@ class StaffProfileController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('staff_id_number', 'like', "%{$search}%")
                   ->orWhere('first_name', 'like', "%{$search}%")
+                  ->orWhere('middle_name', 'like', "%{$search}%")
                   ->orWhere('last_name', 'like', "%{$search}%")
                   ->orWhereHas('user', function ($userQuery) use ($search) {
                       $userQuery->where('email', 'like', "%{$search}%");

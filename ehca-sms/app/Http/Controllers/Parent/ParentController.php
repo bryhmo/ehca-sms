@@ -119,5 +119,42 @@ class ParentController extends Controller
             'student' => $student,
         ]);
     }
+
+    /**
+     * Show attendance history for a child
+     */
+    public function childAttendance(Student $student): View
+    {
+        // Authorization check - parent must be linked to this student
+        abort_unless(
+            Auth::user()->parentAccounts()->where('student_id', $student->id)->exists(),
+            403,
+            'You are not authorized to view this student\'s attendance.'
+        );
+        
+        $attendanceRecords = $student->attendanceRecords()
+            ->with(['classArm.schoolClass', 'classArm.arm', 'academicSession', 'term', 'recorder'])
+            ->orderBy('date', 'desc')
+            ->paginate(20);
+        
+        // Calculate statistics
+        $allRecords = $student->attendanceRecords;
+        $totalDays = $allRecords->count();
+        
+        $statistics = [
+            'total_days'        => $totalDays,
+            'present_count'     => $allRecords->where('status', \App\Enums\AttendanceStatus::Present)->count(),
+            'absent_count'      => $allRecords->where('status', \App\Enums\AttendanceStatus::Absent)->count(),
+            'late_count'        => $allRecords->where('status', \App\Enums\AttendanceStatus::Late)->count(),
+            'excused_count'     => $allRecords->where('status', \App\Enums\AttendanceStatus::Excused)->count(),
+            'attendance_rate'   => $totalDays > 0 ? round(($allRecords->whereIn('status', [\App\Enums\AttendanceStatus::Present, \App\Enums\AttendanceStatus::Late])->count() / $totalDays) * 100, 2) : 0,
+        ];
+        
+        return view('parent.children.attendance', [
+            'student' => $student,
+            'attendanceRecords' => $attendanceRecords,
+            'statistics' => $statistics,
+        ]);
+    }
 }
 

@@ -96,4 +96,9 @@ class StaffProfile extends Model
     {
         return $this->hasMany(StaffStatusHistory::class)->orderByDesc('effective_date');
     }
+
+    public function teacherSubjects(): HasMany
+    {
+        return $this->hasMany(ClassArmSubject::class, 'teacher_user_id', 'user_id');
+    }
 }

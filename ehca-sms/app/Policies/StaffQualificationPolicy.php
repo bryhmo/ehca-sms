@@ -20,13 +20,26 @@ class StaffQualificationPolicy
      */
     public function view(User $user, StaffQualification $staffQualification): bool
     {
-        // Can view if has permission OR is viewing own qualifications
+        // Check if user is viewing their own qualification
+        $isOwnQualification = $user->staffProfile?->id === $staffQualification->staff_profile_id;
+        
+        // If they have broader view permission (Super Admin, Principal, VP Academics), allow
         if ($user->can('qualification.view')) {
+            // But if they're ONLY a teacher (have qualification.view but no create/update/delete),
+            // restrict them to only their own qualifications
+            $canManageQualifications = $user->can('qualification.create') 
+                || $user->can('qualification.update') 
+                || $user->can('qualification.delete');
+            
+            if (!$canManageQualifications) {
+                return $isOwnQualification;
+            }
+            
             return true;
         }
-
-        // Teachers can view only their own qualifications
-        return $user->staffProfile?->id === $staffQualification->staff_profile_id;
+        
+        // Users without any qualification permissions can still view their own
+        return $isOwnQualification;
     }
 
     /**

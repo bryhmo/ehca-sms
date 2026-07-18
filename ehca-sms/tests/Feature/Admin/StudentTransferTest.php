@@ -280,7 +280,7 @@ class StudentTransferTest extends TestCase
     /** @test */
     public function new_class_arm_id_is_required()
     {
-        $newSession = AcademicSession::factory()->create();
+        $newSession = $this->createUniqueSession();
 
         $response = $this->actingAs($this->superAdmin)->post(
             route('admin.students.transfer.store', $this->student),
